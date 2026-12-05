@@ -4,7 +4,11 @@
 
 import {ok as assert} from 'devlop'
 import {factorySpace} from 'micromark-factory-space'
-import {markdownLineEnding} from 'micromark-util-character'
+import {
+  markdownLineEnding,
+  unicodePunctuation,
+  unicodeWhitespace
+} from 'micromark-util-character'
 import {codes, constants, types} from 'micromark-util-symbol'
 import {factoryAttributes} from './factory-attributes.js'
 import {factoryLabel} from './factory-label.js'
@@ -272,7 +276,16 @@ function tokenizeDirectiveContainer(effects, ok, nok) {
           return nok(code)
         }
       }
-      lvl++
+      // Only count lines that can open a nested container
+      // (a name, label, or attributes), not text such as `:::?` or `:::\:`.
+      if (
+        code === codes.leftSquareBracket ||
+        code === codes.leftCurlyBrace ||
+        !(unicodePunctuation(code) || unicodeWhitespace(code))
+      ) {
+        lvl++
+      }
+
       return nok(code)
     }
   }

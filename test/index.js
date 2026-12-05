@@ -900,6 +900,22 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
+    'should close a container after a text line starting with colons',
+    async function () {
+      assert.equal(
+        micromark(':::a\n:::?\n:::\n\nb', options()),
+        '<p>b</p>',
+        'punctuation after colons'
+      )
+      assert.equal(
+        micromark('::::::a\n::::\\:\n::::::\n\nb', options()),
+        '<p>b</p>',
+        'escaped colon after colons'
+      )
+    }
+  )
+
+  await t.test(
     'should support three colons followed by a letter',
     async function () {
       assert.equal(micromark(':::a', options()), '')
