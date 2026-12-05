@@ -29,7 +29,6 @@
 * [Syntax](#syntax)
   * [Pandoc extensions](#pandoc-extensions)
   * [Strictness](#strictness)
-* [Types](#types)
 * [Compatibility](#compatibility)
 * [Security](#security)
 * [Related](#related)
@@ -49,17 +48,19 @@ of potential extensions to markdown in a single markdown-esque way.
 You can use these extensions when you are working with [`micromark`][micromark]
 already.
 
-When you need a syntax tree, you can combine this package with
+When you need a syntax tree,
+you can combine this package with
 [`mdast-util-directive`][mdast-util-directive].
 
-All these packages are used [`remark-directive`][remark-directive], which
-focusses on making it easier to transform content by abstracting these
+All these packages are used [`remark-directive`][remark-directive],
+which focusses on making it easier to transform content by abstracting these
 internals away.
 
 ## Install
 
 This package is [ESM only][esm].
-In Node.js (version 16+), install with [npm][]:
+In Node.js (version 16+),
+install with [npm][]:
 
 [npm][]:
 
@@ -70,14 +71,14 @@ npm install micromark-extension-directive
 In Deno with [`esm.sh`][esmsh]:
 
 ```js
-import {directive, directiveHtml} from 'https://esm.sh/micromark-extension-directive@3'
+import {directive, directiveHtml} from 'https://esm.sh/micromark-extension-directive@4'
 ```
 
 In browsers with [`esm.sh`][esmsh]:
 
 ```html
 <script type="module">
-  import {directive, directiveHtml} from 'https://esm.sh/micromark-extension-directive@3?bundle'
+  import {directive, directiveHtml} from 'https://esm.sh/micromark-extension-directive@4?bundle'
 </script>
 ```
 
@@ -111,7 +112,7 @@ console.log(output)
 /**
  * @this {CompileContext}
  * @type {Handle}
- * @returns {undefined}
+ * @returns {false | undefined}
  */
 function abbr(d) {
   if (d.type !== 'textDirective') return false
@@ -139,10 +140,15 @@ function abbr(d) {
 This package exports the identifiers [`directive`][api-directive] and
 [`directiveHtml`][api-directive-html].
 There is no default export.
+It exports the [TypeScript][] types
+[`Directive`][api-directive-type],
+[`Handle`][api-handle],
+and [`HtmlOptions`][api-html-options].
 
 The export map supports the [`development` condition][development].
 Run `node --conditions development module.js` to get instrumented dev code.
-Without this condition, production code is loaded.
+Without this condition,
+production code is loaded.
 
 ### `directive()`
 
@@ -150,25 +156,28 @@ Create an extension for `micromark` to enable directive syntax.
 
 ###### Returns
 
-Extension for `micromark` that can be passed in `extensions`, to enable
-directive syntax ([`Extension`][micromark-extension]).
+Extension for `micromark` that can be passed in `extensions`,
+to enable directive syntax
+([`Extension`][micromark-extension]).
 
 ### `directiveHtml(options?)`
 
 Create an extension for `micromark` to support directives when serializing to
 HTML.
 
-> 👉 **Note**: this uses KaTeX to render math.
+> 👉 **Note**:
+> this uses KaTeX to render math.
 
 ###### Parameters
 
-* `options` ([`HtmlOptions`][api-html-options], default: `{}`)
+* `options`
+  ([`HtmlOptions`][api-html-options], default: `{}`)
   — configuration
 
 ###### Returns
 
-Extension for `micromark` that can be passed in `htmlExtensions`, to
-support directives when serializing to HTML
+Extension for `micromark` that can be passed in `htmlExtensions`,
+to support directives when serializing to HTML
 ([`HtmlExtension`][micromark-html-extension]).
 
 ### `Directive`
@@ -177,15 +186,20 @@ Structure representing a directive (TypeScript type).
 
 ###### Fields
 
-* `type` (`'containerDirective'`, `'leafDirective'`, or `'textDirective'`)
+* `type`
+  (`'containerDirective'`, `'leafDirective'`, or `'textDirective'`)
   — kind
-* `name` (`string`)
+* `name`
+  (`string`)
   — name of directive
-* `label` (`string` or `undefined`)
+* `label`
+  (`string` or `undefined`)
   — compiled HTML content that was in `[brackets]`
-* `attributes` (`Record<string, string>` or `undefined`)
+* `attributes`
+  (`Record<string, string>` or `undefined`)
   — object w/ HTML attributes
-* `content` (`string` or `undefined`)
+* `content`
+  (`string` or `undefined`)
   — compiled HTML content inside container directive
 
 ### `Handle`
@@ -201,15 +215,17 @@ Handle a directive (TypeScript type).
 
 ###### Returns
 
-Signal whether the directive was handled (`boolean`, default: `true`).
+Signal whether the directive was handled
+(`boolean`, default: `true`).
 Yield `false` to let the fallback (a special handle for `'*'`) handle it.
 
 ### `HtmlOptions`
 
 Configuration (TypeScript type).
 
-> 👉 **Note**: the special field `'*'` can be used to specify a fallback handle
-> to handle all otherwise unhandled directives.
+> 👉 **Note**:
+> the special field `'*'` can be used to specify a fallback handle to handle
+> all otherwise unhandled directives.
 
 ###### Type
 
@@ -219,14 +235,15 @@ type HtmlOptions = Record<string, Handle>
 
 ## Authoring
 
-When authoring markdown with directives, keep in mind that they don’t work in
-most places.
+When authoring markdown with directives,
+keep in mind that they don’t work in most places.
 On your own site it can be great!
 
 ## HTML
 
 You can define how directives are turned into HTML.
-If directives are not handled, they do not emit anything.
+If directives are not handled,
+they do not emit anything.
 
 ## CSS
 
@@ -237,7 +254,8 @@ How to display directives is left as an exercise for the reader.
 The syntax looks like this:
 
 ```markdown
-Directives in text can form with a single colon, such as :cite[smith04].
+Directives in text can form with a single colon,
+such as :cite[smith04].
 Their syntax is `:name[label]{attributes}`.
 
 Leafs (block without content) can form by using two colons:
@@ -252,26 +270,34 @@ Containers (blocks with content) can form by using three colons:
 He dies.
 :::
 
-The `name` part is required for leaf and text directives.  The first character
-must be a letter, other characters can be alphanumerical, `-`, and `_`.
+The `name` part is required for leaf and text directives
+(see [Pandoc extensions](#pandoc-extensions) for nameless ones).
+The characters can be alphanumerical, `-`, and `_`.
 `-` or `_` cannot end a name.
 
 The `[label]` part is optional (`:x` and `:x[]` are equivalent)†.
-When used, it can include text constructs such as emphasis and so on: `x[a *b*
-c]`.
+When used,
+it can include text constructs such as emphasis and so on: `x[a *b* c]`.
 
 The `{attributes}` part is optional (`:x` and `:x{}` are equivalent)†.
-When used, it is handled like HTML attributes, such as that `{a}`, `{a=""}`,
-, `{a=''}` but also `{a=b}`, `{a="b"}`, and `{a='b'}` are equivalent.
+When used,
+it is handled like HTML attributes, such as that `{a}`, `{a=""}`, and `{a=''}`
+but also `{a=b}`, `{a="b"}`, and `{a='b'}` are equivalent.
 Shortcuts are available for `id=` (`{#readme}` for `{id=readme}`) and
 `class` (`{.big}` for `{class=big}`).
-When multiple ids are found, the last is used; when multiple classes are found,
-they are combined: `{.red class=green .blue}` is equivalent to
+When multiple ids are found,
+the last is used; when multiple classes are found,
+they are combined:
+`{.red class=green .blue}` is equivalent to
 `{.red .green .blue}` and `{class="red green blue"}`.
 
 † there is one case where a name must be followed by an empty label or empty
-attributes: a *text* directive that only has a name, cannot be followed by a
-colon. So, `:red:` doesn't work. Use either `:red[]` or `:red{}` instead.
+attributes:
+a *text* directive that only has a name,
+cannot be followed by a colon.
+So,
+`:red:` doesn’t work.
+Use either `:red[]` or `:red{}` instead.
 The reason for this is to allow GitHub emoji (gemoji) and directives to coexist.
 
 Containers can be nested by using different numbers of colons:
@@ -287,7 +313,8 @@ She is born.
 
 The closing fence must have exactly the same number of colons as its
 corresponding opening fence.
-If no closing is found, the container runs to the end of its parent container
+If no closing is found,
+the container runs to the end of its parent container
 (block quote, list item, document, or other container).
 
 ::::spoiler
@@ -349,14 +376,18 @@ when `{…}` follows the closing bracket.
 Note that while other implementations are sometimes loose in what they allow,
 this implementation mimics CommonMark as closely as possible:
 
-* Whitespace is not allowed between colons and name (~~`: a`~~), name and
-  label (~~`:a []`~~), name and attributes (~~`:a {}`~~), or label and
-  attributes (~~`:a[] {}`~~) — because it's not allowed in links either
+* whitespace is not allowed between colons and name (~~`: a`~~),
+  name and label (~~`:a []`~~),
+  name and attributes (~~`:a {}`~~),
+  or label and attributes (~~`:a[] {}`~~)
+  — because it’s not allowed in links either
   (~~`[] ()`~~)
-* No trailing colons allowed on the opening fence of a container
-  (~~`:::a:::`~~) — because it's not allowed in fenced code either
-* The label and attributes in a leaf or container cannot include line endings
-  (~~`::a[b\nc]`~~) — because it's not allowed in fenced code either
+* no trailing colons allowed on the opening fence of a container
+  (~~`:::a:::`~~)
+  — because it’s not allowed in fenced code either
+* the label and attributes in a leaf or container cannot include line endings
+  (~~`::a[b\nc]`~~)
+  — because it’s not allowed in fenced code either
 
 [pandoc]: https://pandoc.org
 
@@ -364,23 +395,18 @@ this implementation mimics CommonMark as closely as possible:
 
 [bracketed-spans]: https://pandoc.org/MANUAL.html#divs-and-spans
 
-## Types
-
-This package is fully typed with [TypeScript][].
-It exports the additional types [`Directive`][api-directive-type],
-[`Handle`][api-handle], and [`HtmlOptions`][api-html-options].
-
 ## Compatibility
 
 Projects maintained by the unified collective are compatible with maintained
 versions of Node.js.
 
-When we cut a new major release, we drop support for unmaintained versions of
-Node.
+When we cut a new major release,
+we drop support for unmaintained versions of Node.
 This means we try to keep the current release line,
-`micromark-extension-directive@^3`, compatible with Node.js 16.
+`micromark-extension-directive@4`,
+compatible with Node.js 16.
 
-This package works with `micromark` version `3` and later.
+This package works with `micromark` version `4` and later.
 
 ## Security
 
@@ -402,76 +428,15 @@ started.
 See [`support.md`][support] for ways to get help.
 
 This project has a [code of conduct][coc].
-By interacting with this repository, organization, or community you agree to
-abide by its terms.
+By interacting with this repository,
+organization,
+or community you agree to abide by its terms.
 
 ## License
 
 [MIT][license] © [Titus Wormer][author]
 
 <!-- Definitions -->
-
-[build-badge]: https://github.com/micromark/micromark-extension-directive/workflows/main/badge.svg
-
-[build]: https://github.com/micromark/micromark-extension-directive/actions
-
-[coverage-badge]: https://img.shields.io/codecov/c/github/micromark/micromark-extension-directive.svg
-
-[coverage]: https://codecov.io/github/micromark/micromark-extension-directive
-
-[downloads-badge]: https://img.shields.io/npm/dm/micromark-extension-directive.svg
-
-[downloads]: https://www.npmjs.com/package/micromark-extension-directive
-
-[size-badge]: https://img.shields.io/badge/dynamic/json?label=minzipped%20size&query=$.size.compressedSize&url=https://deno.bundlejs.com/?q=micromark-extension-directive
-
-[size]: https://bundlejs.com/?q=micromark-extension-directive
-
-[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
-
-[backers-badge]: https://opencollective.com/unified/backers/badge.svg
-
-[collective]: https://opencollective.com/unified
-
-[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
-
-[chat]: https://github.com/micromark/micromark/discussions
-
-[npm]: https://docs.npmjs.com/cli/install
-
-[esmsh]: https://esm.sh
-
-[license]: license
-
-[author]: https://wooorm.com
-
-[contributing]: https://github.com/micromark/.github/blob/main/contributing.md
-
-[support]: https://github.com/micromark/.github/blob/main/support.md
-
-[coc]: https://github.com/micromark/.github/blob/main/code-of-conduct.md
-
-[esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
-
-[typescript]: https://www.typescriptlang.org
-
-[development]: https://nodejs.org/api/packages.html#packages_resolving_user_conditions
-
-[micromark]: https://github.com/micromark/micromark
-
-[micromark-html-extension]: https://github.com/micromark/micromark#htmlextension
-
-[micromark-extension]: https://github.com/micromark/micromark#syntaxextension
-
-[micromark-compile-context]: https://github.com/micromark/micromark/blob/41e3c4c/packages/micromark-util-types/index.js#L457
-
-[mdast-util-directive]: https://github.com/syntax-tree/mdast-util-directive
-
-[remark-directive]: https://github.com/remarkjs/remark-directive
-
-[prop]: https://talk.commonmark.org/t/generic-directives-plugins-syntax/444
-
-[xss]: https://en.wikipedia.org/wiki/Cross-site_scripting
 
 [api-directive]: #directive
 
@@ -482,3 +447,65 @@ abide by its terms.
 [api-handle]: #handle
 
 [api-html-options]: #htmloptions
+
+[author]: https://wooorm.com
+
+[backers-badge]: https://opencollective.com/unified/backers/badge.svg
+
+[build]: https://github.com/micromark/micromark-extension-directive/actions
+
+[build-badge]: https://github.com/micromark/micromark-extension-directive/workflows/main/badge.svg
+
+[chat]: https://github.com/micromark/micromark/discussions
+
+[chat-badge]: https://img.shields.io/badge/chat-discussions-success.svg
+
+[coc]: https://github.com/micromark/.github/blob/main/code-of-conduct.md
+
+[collective]: https://opencollective.com/unified
+
+[contributing]: https://github.com/micromark/.github/blob/main/contributing.md
+
+[coverage]: https://codecov.io/github/micromark/micromark-extension-directive
+
+[coverage-badge]: https://img.shields.io/codecov/c/github/micromark/micromark-extension-directive.svg
+
+[development]: https://nodejs.org/api/packages.html#packages_resolving_user_conditions
+
+[downloads]: https://www.npmjs.com/package/micromark-extension-directive
+
+[downloads-badge]: https://img.shields.io/npm/dm/micromark-extension-directive.svg
+
+[esm]: https://gist.github.com/sindresorhus/a39789f98801d908bbc7ff3ecc99d99c
+
+[esmsh]: https://esm.sh
+
+[license]: license
+
+[mdast-util-directive]: https://github.com/syntax-tree/mdast-util-directive
+
+[micromark]: https://github.com/micromark/micromark
+
+[micromark-compile-context]: https://github.com/micromark/micromark/blob/41e3c4c/packages/micromark-util-types/index.js#L457
+
+[micromark-extension]: https://github.com/micromark/micromark#syntaxextension
+
+[micromark-html-extension]: https://github.com/micromark/micromark#htmlextension
+
+[npm]: https://docs.npmjs.com/cli/install
+
+[prop]: https://talk.commonmark.org/t/generic-directives-plugins-syntax/444
+
+[remark-directive]: https://github.com/remarkjs/remark-directive
+
+[size]: https://bundlejs.com/?q=micromark-extension-directive
+
+[size-badge]: https://img.shields.io/badge/dynamic/json?label=minzipped%20size&query=$.size.compressedSize&url=https://deno.bundlejs.com/?q=micromark-extension-directive
+
+[sponsors-badge]: https://opencollective.com/unified/sponsors/badge.svg
+
+[support]: https://github.com/micromark/.github/blob/main/support.md
+
+[typescript]: https://www.typescriptlang.org
+
+[xss]: https://en.wikipedia.org/wiki/Cross-site_scripting

@@ -43,23 +43,27 @@ test('micromark-extension-directive (syntax, text)', async function (t) {
   )
 
   await t.test(
-    'should not support a colon not followed by an alpha',
+    'should not support a colon not followed by a letter',
     async function () {
       assert.equal(micromark(':', options()), '<p>:</p>')
     }
   )
 
   await t.test(
-    'should support a colon followed by an alpha',
+    'should support a colon followed by a letter',
     async function () {
       assert.equal(micromark(':a', options()), '<p></p>')
     }
   )
 
+  await t.test('should support a colon followed by a digit', async function () {
+    assert.equal(micromark(':9', options()), '<p></p>')
+  })
+
   await t.test(
-    'should not support a colon followed by a digit',
+    'should support a colon followed by non-ascii letters',
     async function () {
-      assert.equal(micromark(':9', options()), '<p>:9</p>')
+      assert.equal(micromark('a :פּלוטאָ b', options()), '<p>a  b</p>')
     }
   )
 
@@ -74,6 +78,13 @@ test('micromark-extension-directive (syntax, text)', async function (t) {
     'should not support a colon followed by an underscore',
     async function () {
       assert.equal(micromark(':_', options()), '<p>:_</p>')
+    }
+  )
+
+  await t.test(
+    'should not support a colon followed by non-ascii punctuation',
+    async function () {
+      assert.equal(micromark(':꙳', options()), '<p>:꙳</p>')
     }
   )
 
@@ -168,20 +179,43 @@ test('micromark-extension-directive (syntax, text)', async function (t) {
     assert.equal(micromark(':a[ \t]', options()), '<p></p>')
   })
 
-  await t.test('should support an eol in an label', async function () {
+  await t.test('should support an eol in a label', async function () {
     assert.equal(micromark(':a[\n]', options()), '<p></p>')
   })
 
-  await t.test('should support content in an label', async function () {
+  await t.test('should support content in a label', async function () {
     assert.equal(micromark(':a[a b c]asd', options()), '<p>asd</p>')
   })
 
-  await t.test('should support markdown in an label', async function () {
+  await t.test('should support markdown in a label', async function () {
     assert.equal(micromark(':a[a *b* c]asd', options()), '<p>asd</p>')
   })
 
   await t.test(
-    'should support markdown in an label (hard break)',
+    'should support initial and final whitespace in and around a label',
+    async function () {
+      /** @type {string | undefined} */
+      let label
+
+      assert.equal(
+        micromark(
+          'a :x[ b ] c',
+          options({
+            x(d) {
+              label = d.label
+              return true
+            }
+          })
+        ),
+        '<p>a  c</p>'
+      )
+
+      assert.equal(label, ' b ')
+    }
+  )
+
+  await t.test(
+    'should support markdown in a label (hard break)',
     async function () {
       assert.equal(
         micromark(':x[a  \nb]c', options({'*': h})),
@@ -190,7 +224,7 @@ test('micromark-extension-directive (syntax, text)', async function (t) {
     }
   )
 
-  await t.test('should support a directive in an label', async function () {
+  await t.test('should support a directive in a label', async function () {
     assert.equal(micromark('a :b[c :d[e] f] g', options()), '<p>a  g</p>')
   })
 
@@ -213,6 +247,16 @@ test('micromark-extension-directive (syntax, text)', async function (t) {
   await t.test('should support attributes w/o values', async function () {
     assert.equal(micromark(':a{a b c}', options()), '<p></p>')
   })
+
+  await t.test(
+    'should support attributes w/ non-ascii letters',
+    async function () {
+      assert.equal(
+        micromark(':planet{плутон}', options({'*': h})),
+        '<p><planet плутон=""></planet></p>'
+      )
+    }
+  )
 
   await t.test(
     'should support attributes w/ unquoted values',
@@ -283,6 +327,13 @@ test('micromark-extension-directive (syntax, text)', async function (t) {
     'should not support certain characters in shortcuts (`<`)',
     async function () {
       assert.equal(micromark(':a{.a<b}', options()), '<p>{.a&lt;b}</p>')
+    }
+  )
+
+  await t.test(
+    'should support non-ascii characters in shortcuts',
+    async function () {
+      assert.equal(micromark(':a{#بلوتو}', options()), '<p></p>')
     }
   )
 
@@ -456,23 +507,30 @@ test('micromark-extension-directive (syntax, leaf)', async function (t) {
   })
 
   await t.test(
-    'should not support two colons not followed by an alpha',
+    'should not support two colons not followed by a letter',
     async function () {
       assert.equal(micromark('::', options()), '<p>::</p>')
     }
   )
 
   await t.test(
-    'should support two colons followed by an alpha',
+    'should support two colons followed by a letter',
     async function () {
       assert.equal(micromark('::a', options()), '')
     }
   )
 
   await t.test(
-    'should not support two colons followed by a digit',
+    'should support two colons followed by a digit',
     async function () {
-      assert.equal(micromark('::9', options()), '<p>::9</p>')
+      assert.equal(micromark('::9', options()), '')
+    }
+  )
+
+  await t.test(
+    'should support two colons followed by non-ascii letters',
+    async function () {
+      assert.equal(micromark('::פּלוטאָ', options()), '')
     }
   )
 
@@ -527,15 +585,15 @@ test('micromark-extension-directive (syntax, leaf)', async function (t) {
     assert.equal(micromark('::a[ \t]', options()), '')
   })
 
-  await t.test('should not support an eol in an label', async function () {
+  await t.test('should not support an eol in a label', async function () {
     assert.equal(micromark('::a[\n]', options()), '<p>::a[\n]</p>')
   })
 
-  await t.test('should support content in an label', async function () {
+  await t.test('should support content in a label', async function () {
     assert.equal(micromark('::a[a b c]', options()), '')
   })
 
-  await t.test('should support markdown in an label', async function () {
+  await t.test('should support markdown in a label', async function () {
     assert.equal(micromark('::a[a *b* c]', options()), '')
   })
 
@@ -560,6 +618,16 @@ test('micromark-extension-directive (syntax, leaf)', async function (t) {
   })
 
   await t.test(
+    'should support attributes w/ non-ascii letters',
+    async function () {
+      assert.equal(
+        micromark('::planet{плутон}', options({'*': h})),
+        '<planet плутон=""></planet>'
+      )
+    }
+  )
+
+  await t.test(
     'should support attributes w/ unquoted values',
     async function () {
       assert.equal(micromark('::a{a=b c=d}', options()), '')
@@ -576,6 +644,13 @@ test('micromark-extension-directive (syntax, leaf)', async function (t) {
   await t.test('should support attributes w/ id shortcut', async function () {
     assert.equal(micromark('::a{#a #b}', options()), '')
   })
+
+  await t.test(
+    'should support non-ascii characters in shortcuts',
+    async function () {
+      assert.equal(micromark('::a{#بلوتو}', options()), '')
+    }
+  )
 
   await t.test(
     'should support most characters in shortcuts',
@@ -811,7 +886,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   })
 
   await t.test(
-    'should not support two colons not followed by an alpha',
+    'should not support two colons not followed by a letter',
     async function () {
       assert.equal(micromark('::', options()), '<p>::</p>')
     }
@@ -825,16 +900,23 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should support three colons followed by an alpha',
+    'should support three colons followed by a letter',
     async function () {
       assert.equal(micromark(':::a', options()), '')
     }
   )
 
   await t.test(
-    'should not support three colons followed by a digit',
+    'should support three colons followed by a digit',
     async function () {
-      assert.equal(micromark(':::9', options()), '<p>:::9</p>')
+      assert.equal(micromark(':::9', options()), '')
+    }
+  )
+
+  await t.test(
+    'should support three colons followed by non-ascii letters',
+    async function () {
+      assert.equal(micromark(':::פּלוטאָ', options()), '')
     }
   )
 
@@ -889,15 +971,15 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
     assert.equal(micromark(':::a[ \t]', options()), '')
   })
 
-  await t.test('should not support an eol in an label', async function () {
+  await t.test('should not support an eol in a label', async function () {
     assert.equal(micromark(':::a[\n]', options()), '<p>:::a[\n]</p>')
   })
 
-  await t.test('should support content in an label', async function () {
+  await t.test('should support content in a label', async function () {
     assert.equal(micromark(':::a[a b c]', options()), '')
   })
 
-  await t.test('should support markdown in an label', async function () {
+  await t.test('should support markdown in a label', async function () {
     assert.equal(micromark(':::a[a *b* c]', options()), '')
   })
 
@@ -917,9 +999,19 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
     assert.equal(micromark(':::a{\n}', options()), '<p>:::a{\n}</p>')
   })
 
-  await t.test('should support attributes', async function () {
+  await t.test('should support attributes w/o values', async function () {
     assert.equal(micromark(':::a{a b c}', options()), '')
   })
+
+  await t.test(
+    'should support attributes w/ non-ascii letters',
+    async function () {
+      assert.equal(
+        micromark(':::planet{плутон}', options({'*': h})),
+        '<planet плутон=""></planet>'
+      )
+    }
+  )
 
   await t.test(
     'should not support EOLs around initializers',
@@ -967,7 +1059,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   })
 
   await t.test(
-    'should should support no closing fence in a block quote (1)',
+    'should support no closing fence in a block quote (1)',
     async function () {
       assert.equal(
         micromark('> :::directive', options()),
@@ -977,7 +1069,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a block quote (2)',
+    'should support no closing fence in a block quote (2)',
     async function () {
       assert.equal(
         micromark('> :::directive\n>\n', options()),
@@ -987,7 +1079,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a block quote (3)',
+    'should support no closing fence in a block quote (3)',
     async function () {
       assert.equal(
         micromark('> :::directive\n> asd\n', options()),
@@ -997,7 +1089,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a block quote (4)',
+    'should support no closing fence in a block quote (4)',
     async function () {
       assert.equal(
         micromark('> :::directive\n>\n\nasd', options()),
@@ -1007,7 +1099,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a list (1)',
+    'should support no closing fence in a list (1)',
     async function () {
       assert.equal(
         micromark('* :::directive', options()),
@@ -1017,7 +1109,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a list (2)',
+    'should support no closing fence in a list (2)',
     async function () {
       assert.equal(
         micromark('* :::directive\n  \n', options()),
@@ -1027,7 +1119,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a list (3)',
+    'should support no closing fence in a list (3)',
     async function () {
       assert.equal(
         micromark('* :::directive\n  asd\n', options()),
@@ -1037,7 +1129,7 @@ test('micromark-extension-directive (syntax, container)', async function (t) {
   )
 
   await t.test(
-    'should should support no closing fence in a list (4)',
+    'should support no closing fence in a list (4)',
     async function () {
       assert.equal(
         micromark('* :::directive\n  \n\nasd', options()),
@@ -1912,6 +2004,16 @@ test('content', async function (t) {
     'should support lazy containers in an unclosed container directive',
     async function () {
       assert.equal(micromark(':::i\n- +\na', options()), '')
+    }
+  )
+
+  await t.test(
+    'should support line endings + spread in containers (syntax-tree/mdast-util-directive#13)',
+    async function () {
+      assert.equal(
+        micromark(' :::div\n* b\n\n c\n:::', options({'*': h})),
+        '<div>\n<ul>\n<li>b</li>\n</ul>\n<p>c</p>\n</div>'
+      )
     }
   )
 })
